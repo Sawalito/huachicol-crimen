@@ -1,0 +1,211 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper, margin=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[spanish, es-noshorthands, es-nodecimaldot]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx, booktabs, float, caption, microtype, array, longtable}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\setlength{\parskip}{0.3em}
+\captionsetup{font=small, labelfont=bf}
+\input{cifras.tex}
+\input{citas_paper.tex}
+\newcommand{\pag}[1]{Battiston et al., 2024, p.~#1}
+\newcommand{\Post}{\mathit{Post}}
+\newcommand{\Treat}{\mathit{Treat}}
+\newcommand{\Vecino}{\mathit{Vecino}}
+\newcommand{\comp}{\textup{[comprobable en parte]}}
+\newcommand{\nocomp}{\textup{[no comprobable]}}
+
+\title{\textbf{¿Qué pasa cuando el Estado le cierra un negocio al crimen?}\\[0.3em]
+\large El plan contra el robo de combustible de 2018 y los delitos en los municipios con ductos de Pemex}
+\author{Saúl Ubaldo Rojas Vázquez\\ Inferencia Causal, ITAM}
+\date{diciembre de 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+\begin{abstract}\noindent
+En este proyecto se estima el efecto del plan contra el robo de combustible de diciembre de 2018 sobre cinco delitos en los \nTratados\ municipios con ductos de refinados de Pemex: extorsión, robo a transportista, secuestro, narcomenudeo y homicidio doloso. Se usan datos de \IniPanel\ a \FinPanel\ y la metodología de Battiston et al.\ (2024): diferencias en diferencias con una sola fecha y los municipios vecinos sin ducto como control. Con vecinos no se detectan efectos. Con los no vecinos, menos expuestos al desplazamiento, la extorsión aumenta \NVcoefExt\ por 100 mil habitantes al mes ($p=\NVpExt$), \NVpctExt\,\% de su media previa, sin tendencias previas con ninguno de los dos controles. La extorsión también sube en los vecinos frente a los no vecinos (\ContExtCoef, $p=\ContExtP$), lo que es consistente con un desbordamiento hacia el municipio de al lado. Los análisis con no vecinos y de desbordamiento se definieron después de ver los resultados principales.
+\end{abstract}
+
+\section{Contexto y motivación}
+\textbf{Pregunta.} ¿Cuál fue el efecto del plan contra el robo de combustible de diciembre de 2018 sobre la extorsión, el robo a transportista, el secuestro, el narcomenudeo y el homicidio doloso en los municipios atravesados por ductos de refinados de Pemex, entre 2015 y 2025?
+
+\textbf{Por qué importa.} El robo de combustible se volvió un negocio de gran escala del crimen organizado. Según Battiston et al.\ (2024, p.~2686), las tomas clandestinas pasaron de unos cientos al año antes de 2007 a cerca de 4,000 en 2014 y 15,000 en 2018. El número promedio de tomas por municipio con ducto pasó de 0.4 antes de 2007 a 1 en 2007--2009 y a 5.3 en 2010--2014 (\pag{2696}). En los \nTratados\ municipios con ducto viven unos \PobTratTotal\ millones de personas (media de 2015--2018). El plan de 2018 cerró ductos, provocó desabasto y llevó al gobierno a comprar \nPipas\ pipas para distribuir combustible (SHCP, 2019). Si los grupos que vivían del ducto se pasaron a otros delitos, el costo social del plan no aparece en las cifras de robo de combustible.
+
+\textbf{Literatura.} Battiston, Daniele, Le Moglie y Pinotti (2024) muestran que la ofensiva contra el narcotráfico de 2006 empujó a los cárteles del narcotráfico hacia el robo de combustible en los municipios con ducto. El efecto se concentra en los cárteles narcotraficantes \emph{retadores}, organizaciones más jóvenes y pequeñas con una parte menor del mercado de drogas (como Los Zetas), y no en los \emph{establecidos}, que dominan ese mercado (como el Cártel del Golfo) (\pag{2687}). Battiston et al.\ (2024, p.~2688) citan a Dell (2015) como evidencia de que, en México, los efectos adversos de la represión focalizada se desbordaron hacia otras regiones. También reportan (p.~2688 y nota 3) que López Cruz y Torrens (2023) encuentran más homicidios en los municipios con ducto que en el resto del país tras el inicio de la guerra contra el narco, y un efecto positivo, pequeño y apenas significativo cuando el control son los vecinos. En este proyecto se estudia el golpe inverso: el Estado ataca el negocio nuevo, y se busca saber si el crimen se desborda hacia otros delitos.
+
+\textbf{Mecanismo.} En el modelo de Battiston et al.\ (2024, pp.~\PagMarco), un cártel elige entre un negocio tradicional (el narcotráfico) y uno nuevo (el combustible), que solo es rentable donde hay ducto y exige una inversión inicial. Si se reprime un negocio, el otro se vuelve relativamente más atractivo. El plan de 2018 reduce la renta del ducto. Un grupo que ya invirtió y tiene capacidad armada en el municipio puede salir, volver a las drogas o explotar otras rentas locales. Los cinco delitos, fijados en el plan de análisis antes de estimar, representan esas salidas. La extorsión es la renta que mejor aprovecha el control territorial ya construido, y el secuestro es otra renta basada en la violencia. El robo a transportista sustituye al ducto, porque parte del combustible pasó a moverse en pipas. El narcomenudeo mide el regreso a las drogas. Por último, el homicidio doloso resume la competencia por las rentas que quedan. Si el plan desalienta la actividad criminal en general, los efectos podrían ser nulos o negativos.
+
+\textbf{Estimando.} El parámetro objetivo es el efecto promedio del plan en los municipios con ducto (ATT) durante 2019--2025, para cada delito: $\text{ATT}=E[Y_{it}(1)-Y_{it}(0)\mid\Treat_i=1,\ t\ge g]$. El tratamiento es la exposición al plan, no el cierre de un ducto en particular: la lista de ductos cerrados no está confirmada con dos fuentes.
+
+\section{Datos}
+\textbf{Fuentes.} Los delitos vienen de la incidencia delictiva municipal del fuero común del SESNSP, descargada de datos.gob.mx (archivo de diciembre de 2025), con \nSubtipos\ subtipos y la misma metodología en todo el periodo; 2026 se excluye porque ese año cambia la metodología. Para validar se usan los homicidios de las Estadísticas de Defunciones Registradas del INEGI, por municipio y mes de ocurrencia. Esta fuente no depende de que alguien denuncie: se capta con el certificado de defunción que entregan las oficialías del Registro Civil y los Servicios Médicos Forenses, y se complementa con los cuadernos estadísticos de las agencias del Ministerio Público para las muertes accidentales y violentas (INEGI, 2026). Sí depende de que el cuerpo se encuentre y la defunción se registre. La población viene de las proyecciones municipales anuales de CONAPO. Los ductos son la geografía y la clasificación de Battiston et al.\ (2024), que la toman de CartoCrítica (\pag{\PagDuctos}) y la incluyen en su paquete de Zenodo. Todas las fuentes son públicas. El Apéndice~A da la URL, la huella SHA-256 y la licencia de cada archivo, y el Apéndice~B, el código que reproduce cada cifra de este informe a partir de ellos.
+
+\textbf{Unidad, periodo y muestra.} La unidad es el municipio-mes, de \IniPanel\ a \FinPanel\ (\nMeses\ meses), con la geografía municipal de 2010. Los tratados son los \nTratados\ municipios con ducto de refinados y sin Terminal de Almacenamiento y Reparto (TAR). El control principal son los \nVecinos\ municipios sin ducto que colindan con ellos, con \NobsPrincipal\ observaciones. El alternativo son los \nNoVecinosCtl\ municipios sin ducto ni TAR que no colindan con ellos.
+
+\textbf{Variables.} El resultado $Y_{it}$ es la tasa mensual de cada delito por 100 mil habitantes: el conteo del municipio-mes entre la población del año. El tratamiento es $\Treat_i$, igual a 1 si el municipio tiene ducto, y el periodo posterior empieza en \IniPost. No se usan covariables variables en el tiempo: los efectos fijos absorben las características fijas del municipio y los choques de cada entidad en cada mes, y la población ya está en el denominador.
+
+\textbf{Cruces de bases.} En el SESNSP, \EmpSesTasa\,\% de los delitos de 2015--2025 (\EmpSesAsig) quedan asignados a un municipio de la geografía de 2010; se excluyen \EmpSesExc\ con clave ``No especificado'' u ``Otros municipios'', o de municipios nuevos con origen múltiple o sin verificar. En el INEGI, \EmpIneTasa\,\% de los \EmpIneTot\ homicidios registrados en 2015--2025 quedan asignados a un municipio-mes del panel; el resto ocurrió antes de 2015, no tiene fecha, entidad o municipio, o cae fuera de la geografía de 2010. La población de CONAPO se asigna a todos los municipios.
+
+\textbf{Estadísticas descriptivas y balance.} El Cuadro~\ref{tab:desc} reporta las tasas previas al plan. Frente a los vecinos, las diferencias estandarizadas de los tratados son menores a 0.1 en todos los delitos con la DE entre municipio-mes, y a lo más de \BalMunMax\ con las medias por municipio; en población son de \BalPobTV. Frente a los no vecinos las diferencias son mayores en extorsión, robo a transportista, secuestro, narcomenudeo y, sobre todo, población, porque los no vecinos son municipios más chicos. Este balance es la razón del paper para preferir a los vecinos (\pag{\PagVecinos}). Con los efectos fijos de municipio, lo que se necesita para identificar no es igualdad de niveles sino de tendencias.
+
+\begin{table}[H]\centering\small
+\caption{Tasas mensuales por 100 mil habitantes antes del plan (2015-01 a 2018-12)}\label{tab:desc}
+{\footnotesize\setlength{\tabcolsep}{4pt}\input{tablas/descriptivos.tex}}\\[0.3em]
+\parbox{0.97\linewidth}{\footnotesize Notas: media y desviación estándar entre municipio-mes. Diferencia estandarizada: diferencia de medias entre la raíz del promedio de las varianzas.}
+\end{table}
+
+\textbf{Limitaciones de los datos.} El SESNSP registra denuncias, y la denuncia puede depender de la presencia criminal; por eso se valida con los homicidios del INEGI, que a su vez no cuentan a las personas desaparecidas cuyo cuerpo no se ha encontrado. En 2015--2016 no reportan \nSinReporte\ municipios de Oaxaca (\nSinRepTrat\ tratados y \nSinRepVec\ vecinos), y esos \EmpSinRepMM\ municipio-mes quedan como faltantes, sin imputar. En 2025 los homicidios del INEGI están truncados, porque faltan los registros de 2026. Por último, no hay datos municipales de tomas clandestinas para el periodo, así que no se mide la primera etapa.
+
+\section{Estrategia empírica}
+\textbf{Identificación.} Se usan diferencias en diferencias con una sola fecha de tratamiento. El estimador más simple compara a tratados y controles después del plan:
+\begin{align*}
+\Delta^{\text{simple}}&\equiv E[Y_{it}\mid\Treat_i{=}1,\ t\ge g]-E[Y_{it}\mid\Treat_i{=}0,\ t\ge g]\\
+&=\text{ATT}+\underbrace{E[Y_{it}(0)\mid\Treat_i{=}1,\ t\ge g]-E[Y_{it}(0)\mid\Treat_i{=}0,\ t\ge g]}_{\text{sesgo de selección}}.
+\end{align*}
+El sesgo de selección no se observa, pero probablemente no es cero: antes del plan, la extorsión ya era \ExtBetaUno\ por 100 mil más alta en los tratados que en los vecinos (Cuadro~\ref{tab:desc}). El DiD resta esa misma diferencia medida antes del plan. Elimina el sesgo si este es constante en el tiempo, que es justo el supuesto de tendencias paralelas.
+
+\textbf{Ecuaciones.} Se sigue la notación del curso. $\Treat_i=1$ si el municipio $i$ tiene ducto, $\Post_t=\mathbf 1[t\ge g]$ con $g=$ \IniPost, y $D_{it}=\Treat_i\times\Post_t$. La especificación canónica de $2\times2$ es
+\begin{equation}\label{eq:dd22}
+Y_{it}=\beta_0+\beta_1\Treat_i+\beta_2\Post_t+\tau_{DD}\,D_{it}+\varepsilon_{it}.
+\end{equation}
+En ella, $\beta_0$ es la media de los controles antes del plan (en extorsión, $\hat\beta_0=\ExtBetaCero$), $\beta_1$ es la diferencia previa entre tratados y controles, $\beta_2$ es el cambio de los controles y $\tau_{DD}$ es el cambio adicional de los tratados. La especificación principal agrega efectos fijos:
+\begin{equation}\label{eq:did}
+Y_{it}=\beta_0+\tau_{DD}\,D_{it}+\alpha_i+\lambda_{s(i)t}+\varepsilon_{it}.
+\end{equation}
+Aquí $Y_{it}$ es la tasa del delito en el municipio $i$ y el mes $t$; $\alpha_i$ es el efecto fijo de municipio, que absorbe $\beta_1\Treat_i$; $\lambda_{s(i)t}$ es el efecto fijo de entidad $s(i)$ $\times$ año-mes, que absorbe $\beta_2\Post_t$ y los choques de cada entidad en cada mes, y $\varepsilon_{it}$ es el error. El intercepto $\beta_0$ se absorbe en los $\alpha_i$, así que \texttt{fixest::feols} solo reporta $\hat\tau_{DD}$. El event study reemplaza $D_{it}$ por indicadoras del tiempo relativo $e$, medido en trimestres, con referencia $e=-1$ (\RefES):
+\begin{equation}\label{eq:es}
+Y_{it}=\beta_0+\sum_{e\neq-1}\tau_e\,\Treat_i\,\mathbf 1[q(t)-q(g)=e]+\alpha_i+\lambda_{s(i)t}+\varepsilon_{it}.
+\end{equation}
+El panel sigue siendo mensual, con $\lambda_{s(i)t}$ por año-mes; $q(\cdot)$ es el trimestre calendario del mes. Los $\tau_e$ con $e<-1$ son las diferencias previas: \qPrev\ trimestres, de 2015T1 a 2018T3. Su prueba conjunta igual a cero es la prueba de tendencias paralelas. Los $\tau_e$ con $e\ge0$ son la dinámica del efecto. Para el desbordamiento se estima la ecuación~\eqref{eq:did} con $\Vec_i$ en lugar de $\Treat_i$: los vecinos hacen de tratados y los no vecinos de control.
+
+\textbf{Errores estándar.} Están agrupados por municipio. Es el nivel al que se asigna el tratamiento, y el resultado mensual de un mismo municipio está correlacionado en el tiempo.
+
+\textbf{Supuestos de identificación y decisiones de diseño.} Las justificaciones siguen a Battiston et al.\ (2024). El primer supuesto es el de \emph{tendencias paralelas}: sin el plan, la tasa de los tratados habría evolucionado como la de los controles de su misma entidad. La parte previa al plan es comprobable con el event study y con los dos controles. La parte posterior no lo es \nocomp: exige que ningún otro choque coincidente con el plan afecte de forma distinta a los tratados y a los controles de la misma entidad. Los efectos fijos de entidad $\times$ periodo absorben los choques comunes a cada entidad (\pag{\PagEcDos}), pero no los que difieren dentro de ella; para la pandemia, que podría ser uno de ellos, se excluyen sus meses más intensos como robustez. Los vecinos se eligen porque comparten geografía y choques locales, y mejoran mucho la comparabilidad frente al resto del país (\pag{\PagVecinos}). Los municipios con TAR se excluyen porque son ciudades mucho más grandes (\pag{2696}).
+
+El segundo es la \emph{exogeneidad del ducto} \comp. El trazo depende de la geomorfología y es anterior a los cárteles (\pag{\PagExog}), así que no responde a la trayectoria esperada del crimen. El tercero es SUTVA \comp, que en panel significa que $Y_{it}$ depende solo de $D_{it}$: sin desbordamientos entre municipios y sin anticipación. Sobre la anticipación, el plan empezó el \FechaInicioPlan\ (Cárdenas et al., 2019, p.~2), así que diciembre de 2018 cae en la referencia; si los trimestres previos más cercanos se separaran de cero, habría anticipación, y si diciembre ya tuvo efectos, $\hat\tau_{DD}$ se sesga hacia cero. Sobre los desbordamientos, el riesgo es alto con los vecinos: si un grupo se muda al municipio de al lado, el control sube y $\hat\tau_{DD}$ se sesga hacia cero. Por eso se usa también el control de no vecinos, lejos del desplazamiento pero menos parecido a los tratados, y se compara directamente a los vecinos con los no vecinos. Por último, todos los tratados empiezan a la vez, así que la ecuación~\eqref{eq:did} no usa unidades ya tratadas como control.
+
+\textbf{Robustez y falsificación.} Todas están fijadas en el plan de análisis. Se estima la ecuación~\eqref{eq:did} con el control de no vecinos, excluyendo los meses más intensos de la pandemia (2020-04 a 2021-06) e incluyendo los municipios con TAR. La primera falsificación reemplaza el ducto de refinados por el ducto de gas. Los municipios con uno y otro ducto comparten urbanización, territorio e infraestructura, pero el gas no se puede robar ni almacenar (\pag{\PagGas}). Si el ducto de gas también ``tuviera efecto'', la diferencia vendría de la infraestructura y no de la renta del combustible. La segunda es una fecha falsa: solo 2015--2018, con $\Post_t=\mathbf 1[t\ge 2017\text{-}01]$. Para los nulos se reporta el efecto mínimo detectable con una prueba bilateral al 5\,\% y potencia de 80\,\%: $\text{MDE}=2.8\times\text{EE}$.
+
+\textbf{La metodología en su caso original.} Antes de llevarla a 2018, la metodología se aplicó con los datos de Battiston et al.\ (2024) a su pregunta original: el efecto de la ofensiva de 2006 sobre la presencia de cárteles del narcotráfico, en un panel anual de \RepAnioIni\ a \RepAnioFin, con $g=\PaperAnioPost$. La probabilidad de presencia de al menos un cártel narcotraficante retador aumenta \RepCoefTres\ (EE \UnoEETres; base de \BaseTres\ en 2006), sin tendencias previas ($p=\UnoPrevTres$), y la de los cárteles establecidos no cambia (\RepCoefDos). El placebo de gas no detecta efectos en ninguna de las tres medidas. El mismo diseño, con los mismos tratados y vecinos, es el que se traslada a 2018.
+
+\section{Resultados}
+\textbf{Estimación principal.} El Cuadro~\ref{tab:prog} presenta las especificaciones progresivas. La columna (1) es la ecuación~\eqref{eq:dd22}, sin efectos fijos; la (2) agrega efectos fijos de municipio y de año-mes; la (3) es la especificación principal, la ecuación~\eqref{eq:did}, y la (4) repite la (3) con el control de no vecinos. Con vecinos, ningún delito es significativo al 5\,\%. Al pasar de la columna (1) a la (3), los coeficientes de extorsión, robo a transportista y narcomenudeo bajan: parte de lo que la comparación simple atribuía al plan eran choques de cada entidad en cada mes. En unidades de la desviación estándar ($\sigma$) de la tasa previa de los tratados, todos los efectos de la columna (3) son menores a 0.11\,$\sigma$. Sus MDE van de \MDEsigMin\,$\sigma$ a \MDEsigMax\,$\sigma$, o de \MDEminPct\,\% a \MDEmaxPct\,\% de la media previa: efectos menores pasarían inadvertidos, así que estos nulos son poco informativos. Con el ajuste de Bonferroni sobre los cinco delitos, el $p$ mínimo es \pBonfMin.
+
+\begin{table}[H]\centering\small
+\caption{Efecto del plan sobre las tasas mensuales por 100 mil habitantes: especificaciones progresivas}\label{tab:prog}
+{\footnotesize\setlength{\tabcolsep}{5pt}\input{tablas/progresivas.tex}}\\[0.3em]
+\parbox{0.97\linewidth}{\footnotesize Notas: $\hat\tau_{DD}$ con EE agrupados por municipio entre paréntesis. $^{*}$ $p<0.1$, $^{**}$ $p<0.05$, $^{***}$ $p<0.01$. $\sigma$: desviación estándar de la tasa de los tratados en 2015-01 a 2018-12 (municipio-mes). MDE $=2.8\times$EE. En los homicidios del INEGI, $N$ es mayor porque no hay meses sin reporte. Las columnas (3) y (4) son especificaciones del plan de análisis; la (1) y la (2) se agregaron como presentación después de ver los resultados principales.}
+\end{table}
+
+\textbf{Significancia estadística y económica.} Con no vecinos, la extorsión aumenta \NVcoefExt\ por 100 mil habitantes al mes ($p=\NVpExt$). En $\sigma$ es poco, \ExtNVsigma\,$\sigma$, porque la tasa mensual municipal es muy dispersa ($\sigma=\ExtSD$). En unidades naturales equivale a \NVpctExt\,\% de la media previa, o a unas \ExtAnualExtra\ extorsiones denunciadas más al año en el conjunto de los tratados (IC 95\,\%: \ExtAnualLo--\ExtAnualHi), con la población media de 2015--2018. El homicidio doloso también es significativo con no vecinos (\NVcoefHom, $p=\NVpHom$), y los homicidios del INEGI tienen el mismo signo ($p=\NVpIne$).
+
+\textbf{Tendencias paralelas con los dos controles.} La Figura~\ref{fig:es2} muestra el event study con ambos controles: cada punto es un $\hat\tau_e$, la diferencia entre tratados y controles en ese trimestre menos la de \RefES, con su intervalo al 95\,\%. En turquesa está el control de vecinos y en naranja el de no vecinos. En la extorsión no hay tendencias previas ni con vecinos ($p=\pPrevExt$) ni con no vecinos ($p=\NVpPrevExt$), de modo que es el único efecto significativo que pasa la prueba con los dos. El homicidio doloso pasa con vecinos ($p=\pPrevHom$), pero rechaza con no vecinos ($p=\NVpPrevHom$), así que su efecto con no vecinos no tiene lectura causal. El narcomenudeo queda en $p=\pPrevNar$ con vecinos. El event study con no vecinos se definió después de ver los resultados principales.
+
+El robo a transportista merece una lectura aparte. Sus coeficientes previos suben de \RtrPreIni\ en 2015 a cero en \RefES: antes del plan, los tratados ya crecían más rápido que los dos controles, y la prueba rechaza con no vecinos ($p=\NVpPrevRtr$) y al 10\,\% con vecinos ($p=\pPrevRtr$). Después del plan, los \RtrPostNeg\ coeficientes trimestrales son negativos (promedio \RtrPost), es decir, la brecha regresa a su nivel de 2016--2017. La forma sugiere un quiebre de tendencia en 2019, pero ese quiebre no está identificado por el diseño. Sin tendencias paralelas, el contrafactual tendría que extrapolar la tendencia previa, un supuesto que el diseño no hace. Además, los coeficientes se miden contra \RefES, el máximo de la brecha, y por eso caer bajo cero no implica caer bajo el promedio previo. El DiD, que compara promedios, da \CoefRtr\ ($p=\PRtr$). El patrón se reporta como descriptivo.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.93\linewidth]{fig/es_dos_controles.png}
+\caption{Event study trimestral (ecuación~\ref{eq:es}), referencia \RefES, IC al 95\,\%. Turquesa (círculos): tratados contra vecinos (\nVecinos); naranja (triángulos): tratados contra no vecinos (\nNoVecinosCtl). Franja gris: periodo posterior. Sobre cada panel, el $p$ de la prueba conjunta de los \qPrev\ trimestres previos.}\label{fig:es2}
+\end{figure}
+
+\textbf{Desbordamiento hacia los vecinos.} Si el plan movió la actividad criminal al municipio de al lado, los vecinos están parcialmente tratados y el control principal subestima el efecto. Para medirlo se comparan los \nContVec\ vecinos con los \nContNoVec\ no vecinos (\ContMun\ municipios), un análisis definido después de ver los resultados principales. La extorsión de los vecinos sube \ContExtCoef\ por 100 mil al mes ($p=\ContExtP$), \ContExtPct\,\% de su media previa, sin tendencias previas ($p=\ContExtPrev$). Aun así, \DesbPrePos\ de los \qPrev\ coeficientes previos son positivos (ninguno significativo al 5\,\%) y su promedio anual pasa de \DesbPreIni\ en 2015 a \DesbPreFin\ en 2018. Esto indica que \RefES\ fue un trimestre bajo para los vecinos, con una deriva previa pequeña que no se distingue de cero. Medida contra el promedio previo (\DesbPreMedia), la subida posterior es de \DesbPostMenosPre, igual al DiD, que compara promedios y no depende de la referencia. El resultado se mantiene con efectos fijos de tercil de población $\times$ mes (\TerExtCoef, $p=\TerExtP$), que separan el desbordamiento de las tendencias por tamaño. El homicidio doloso de los vecinos sube \ContHomCoef\ ($p=\ContHomP$, \ContHomPct\,\% de su media), sin tendencias previas ($p=\ContHomPrev$), y es significativo solo al 10\,\%. Los demás delitos no se mueven. La Figura~\ref{fig:desb} pone juntos, con el mismo control de no vecinos, a los tratados y a los vecinos. En la extorsión, ambas series son planas antes de 2019 y suben después, y la suma del efecto con vecinos (\CoefExt) y del desbordamiento (\ContExtCoef) se acerca al efecto con no vecinos (\NVcoefExt). Este patrón es consistente con que parte del aumento se desplazó a los vecinos.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.93\linewidth]{fig/desbordamiento.png}
+\caption{Event study trimestral con el control de no vecinos, para los delitos con desbordamiento significativo al 10\,\%. Naranja (triángulos): tratados contra no vecinos; azul oscuro (cuadros): vecinos contra no vecinos. Referencia \RefES, IC al 95\,\%. Análisis definido después de ver los resultados principales.}\label{fig:desb}
+\end{figure}
+
+\textbf{Robustez.} El Cuadro~\ref{tab:rob} muestra que excluir la pandemia o incluir las TAR no cambia ninguna conclusión. El placebo de gas no rechaza en ningún delito, así que la infraestructura del ducto, por sí sola, no explica los resultados. El placebo de fecha falsa falla en robo a transportista y en narcomenudeo: ahí los tratados y los vecinos ya divergían antes del plan, así que esos delitos no tienen lectura causal. Entre los resultados secundarios del plan, el robo a negocio ($p=\PRobNeg$) y el total del fuero común ($p=\PTotFC$) tienen $p<0.05$ con vecinos, sin ajuste.
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Robusteces y falsificación, $\hat\tau_{DD}$ y ($p$), ecuación~\ref{eq:did} con control de vecinos}\label{tab:rob}
+\input{tablas/robusteces.tex}\\[0.3em]
+\parbox{0.97\linewidth}{\footnotesize Notas: $^{*}$ $p<0.1$, $^{**}$ $p<0.05$, $^{***}$ $p<0.01$. Placebo de gas: el ducto de gas reemplaza a $\Treat_i$, en la muestra de ductos de gas de los autores.}
+\end{table}
+
+\textbf{Qué podría salir mal.} La primera amenaza es el desplazamiento: ya se vio que sesga hacia cero el control de vecinos. La segunda es que los no vecinos son más chicos, lo que podría sesgar la columna (4); sin embargo, el event study de la extorsión no muestra esa divergencia antes del plan. La tercera es el subregistro: si la presencia criminal reduce la denuncia de forma distinta en los tratados después del plan, $\hat\tau_{DD}$ se sesga hacia abajo en los delitos de denuncia. La cuarta es el número de pruebas: con cinco delitos, un rechazo aislado podría ser azar, y por eso se reporta el ajuste de Bonferroni.
+
+\section{Conclusión y validez externa}
+Con los vecinos como control, el plan contra el robo de combustible no tuvo un efecto detectable en los cinco delitos, pero ese nulo no descarta efectos moderados. La comparación con los no vecinos apunta a un aumento de la extorsión de alrededor de un tercio de su media previa en los municipios con ducto. Ese aumento pasa la prueba de tendencias paralelas con ambos controles, y la extorsión también sube en los vecinos, lo que es consistente con que parte del efecto se desplazó al municipio de al lado. Los dos análisis se definieron después de ver los resultados principales. El robo a transportista, el narcomenudeo y el homicidio doloso con no vecinos no admiten una lectura causal.
+
+\textbf{Alcance.} Es un ATT: el efecto promedio de 2019 a 2025 en los municipios con ducto de refinados sin TAR, no en las ciudades con terminal ni en el resto del país. Es un promedio de siete años, que puede diluir efectos temporales.
+
+\textbf{Limitaciones.} No se mide la primera etapa ni se sabe qué ductos se cerraron. El resultado de extorsión depende del control de no vecinos y de análisis definidos después de ver los resultados principales. Además, el SESNSP mide denuncias, no delitos.
+
+\textbf{Relevancia de política.} Los datos son de delitos denunciados, no de los grupos. Aun así, son consistentes con que cerrar un mercado criminal desplace la actividad hacia rentas locales como la extorsión, en los municipios golpeados y en sus vecinos. Una evaluación del plan que solo mire el robo de combustible omitiría ese posible costo.
+
+\begin{thebibliography}{9}\small
+\bibitem{bat} Battiston, G., Daniele, G., Le Moglie, M.\ y Pinotti, P.\ (2024). Fuelling Organised Crime: The Mexican War on Drugs and Oil Theft. \emph{The Economic Journal}, 134, 2685--2711. \url{https://doi.org/10.1093/ej/ueae047}. Datos y código: \url{https://zenodo.org/records/11236210}.
+\bibitem{bbva} Cárdenas, G., Espinosa, L.\,A., Li Ng, J.\,J.\ y Serrano, C.\ (2019). La crisis por escasez de gasolina en México: un análisis de Big Data. BBVA Research, Documento de trabajo 19/09. \url{https://www.bbvaresearch.com/wp-content/uploads/2019/07/Crisis_escasez_de_gasolina_WP1909.pdf}.
+\bibitem{dell} Dell, M.\ (2015). Trafficking Networks and the Mexican Drug War. \emph{American Economic Review}, 105(6), 1738--1779. \url{https://doi.org/10.1257/aer.20121637}.
+\bibitem{inegi} INEGI (2026). Estadísticas de Defunciones Registradas (EDR) 2025. Reporte de resultados 52/26. \url{https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/edr/EDR2025-def_RR.pdf}.
+\bibitem{lct} López Cruz, I.\ y Torrens, G.\ (2023). Hidden drivers of violence diffusion: Evidence from illegal oil siphoning in Mexico. \emph{Journal of Economic Behavior \& Organization}, 206, 26--70. \url{https://doi.org/10.1016/j.jebo.2022.12.003}.
+\bibitem{shcp} SHCP (2019). El Gobierno de México amplía la estrategia de combate al robo de combustible mediante la compra de pipas. Comunicado No.~008-2019, 24 de enero de 2019. \url{https://www.gob.mx/cms/uploads/attachment/file/431424/Comunicado_SHCP_008_2019.pdf}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\renewcommand{\thetable}{A\arabic{table}}\renewcommand{\thefigure}{A\arabic{figure}}\setcounter{table}{0}\setcounter{figure}{0}
+\begin{center}\large\textbf{Apéndice}\\[0.2em]\normalsize (no cuenta en la extensión del informe)\end{center}
+
+\section*{Apéndice A. Datos y fuentes}
+Todos los datos son públicos. El Cuadro~\ref{tab:fuentes} da, para cada archivo crudo, la URL oficial de descarga, el inicio de su huella SHA-256 y su licencia. El script \texttt{codigo/01\_descarga\_datos.R} del repositorio baja cada archivo y verifica la huella completa, que está en \texttt{datos/fuentes.csv}. Si la URL oficial falla, el script usa una copia idéntica publicada en el repositorio; solo se publican los archivos cuya licencia lo permite (SESNSP: CC BY 4.0; INEGI: Términos de Libre Uso). El paquete de Battiston et al.\ (2024) además debe tener el md5 que publica Zenodo, \texttt{80401e14b5abee34380ff69dd88cc1b1}.
+
+\begin{scriptsize}\setlength{\tabcolsep}{3pt}
+\input{tablas/apendice_fuentes.tex}
+\end{scriptsize}
+
+Tres insumos se capturaron a mano a partir de documentos oficiales y están en \texttt{datos/manuales/}, con la fuente de cada fila. \texttt{crosswalk\_municipios.csv} asigna los municipios creados después de 2010 a su municipio de origen, según la nota del INEGI sobre los municipios nuevos del Censo 2020 (\url{https://www.inegi.org.mx/contenidos/programas/ccpv/2020/doc/Censo2020_CPV_nuevos_municipios_a.pdf}). Cuando el origen no es único o no está verificado, los delitos se excluyen y se cuentan en la sección de cruces de bases. \texttt{mapeo\_resultados.csv} define cada delito como un subtipo del SESNSP, con todas sus modalidades, y el homicidio del INEGI como tipo de defunción presunta igual a 2. \texttt{calendario\_plan.csv} contiene las fechas del plan y la compra de pipas, con dos fuentes por hecho (Cárdenas et al., 2019; SHCP, 2019).
+
+\section*{Apéndice B. Código reproducible}
+El código está en \url{https://github.com/Sawalito/huachicol-crimen}. Todo está en R (paquetes \texttt{data.table}, \texttt{fixest}, \texttt{arrow}, \texttt{readxl} y \texttt{digest}). El comando \texttt{Rscript codigo/00\_correr\_todo.R}, desde la raíz, baja y verifica los datos, corre todas las estimaciones, escribe cada cifra de este informe en \texttt{informe/cifras.tex} (una macro de \LaTeX\ por cifra, así que ningún número está tecleado en el texto), genera los cuadros y las figuras, y compila el PDF. Al final compara cada cifra y cada resultado con los del repositorio. El Cuadro~\ref{tab:scripts} da el orden.
+
+\begin{footnotesize}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{11.2cm}@{}}
+\caption{Scripts del repositorio, en el orden en que los corre \texttt{codigo/00\_correr\_todo.R}}\label{tab:scripts}\\\toprule
+Script & Qué hace y qué parte del informe alimenta\\\midrule\endhead
+\path{01_descarga_datos.R} & Baja los 14 archivos crudos, verifica su SHA-256 y extrae \texttt{final.csv} (paquete de los autores) y la población de CONAPO.\\
+\path{replicacion/10_tabla2_did.R} & Tabla 2 del paper (ecuación 2, 2000--2010): párrafo del caso original y Cuadro~\ref{tab:rep}.\\
+\path{replicacion/11_figura5_event_study.R} & Figura 5 del paper y prueba conjunta de los previos: Figura~\ref{fig:2006}.\\
+\path{replicacion/12_placebo_gas.R} & Placebo de ductos de gas del caso original.\\
+\path{extension/20_tratamiento.R} & Tratados, vecinos y no vecinos con la clasificación del paper.\\
+\path{extension/21_homicidios_inegi.R} & Homicidios del INEGI por municipio y mes de ocurrencia; cruces de bases.\\
+\path{extension/22_panel.R} & Panel municipio-mes 2015--2025 con SESNSP y CONAPO; faltantes, subtipos y balance por municipio.\\
+\path{extension/23_did_event_study.R} & Ecuación~\eqref{eq:did} con vecinos, robusteces, placebos (Cuadro~\ref{tab:rob}) y event study con vecinos.\\
+\path{extension/24_event_study_no_vecinos.R} & Event study con no vecinos (Figura~\ref{fig:es2}).\\
+\path{extension/25_progresivas_descriptivos.R} & Cuadros~\ref{tab:desc} y~\ref{tab:prog}, cruces de bases y efectos en $\sigma$.\\
+\path{extension/26_desbordamiento.R} & Desbordamiento: DiD, event study (Figura~\ref{fig:desb}) y balance de vecinos contra no vecinos.\\
+\path{extension/27_desbordamiento_tercil.R} & Desbordamiento con efectos fijos de tercil de población $\times$ mes.\\
+\path{informe/30_cifras_tablas_figuras.R} & Escribe todas las cifras, cuadros y figuras; verifica con \texttt{stopifnot} cada afirmación del texto que depende de un resultado.\\\bottomrule
+\end{longtable}
+\end{footnotesize}
+
+\section*{Apéndice C. Tablas y figuras adicionales}
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Efecto del plan con los dos controles: $\hat\tau_{DD}$ de la ecuación~\eqref{eq:did} y prueba conjunta de los previos}\label{tab:dos}
+\input{tablas/apendice_dos_controles.tex}\\[0.3em]
+\parbox{0.97\linewidth}{\footnotesize Notas: media previa de la tasa mensual de los tratados (2015-01 a 2018-12). EE agrupados por municipio. $p$ previos: prueba conjunta de los \qPrev\ trimestres previos del event study.}
+\end{table}
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Desbordamiento: vecinos (\nContVec) contra no vecinos (\nContNoVec)}\label{tab:desb}
+\input{tablas/apendice_desbordamiento.tex}\\[0.3em]
+\parbox{0.97\linewidth}{\footnotesize Notas: ecuación~\eqref{eq:did} con $\Vecino_i$ en lugar de $\Treat_i$. Media previa de los vecinos. ``Con tercil $\times$ mes'' agrega efectos fijos de tercil de población de 2018 $\times$ mes. Diferencia estandarizada previa con medias por municipio (2015--2018). Análisis definido después de ver los resultados principales.}
+\end{table}
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Caso original (2006): Tabla 2 y prueba de previos de la Figura 5 de Battiston et al.\ (2024), estimación propia contra lo publicado}\label{tab:rep}
+\input{tablas/apendice_replicacion.tex}\\[0.3em]
+\parbox{0.97\linewidth}{\footnotesize Notas: ecuación (2) del paper, 2000--2010, \nTratados\ municipios con ducto y \nVecinos\ vecinos, EF de municipio y de estado $\times$ año, EE agrupados por municipio. $p$ previos: prueba conjunta de 2000--2005 con $q$ igual al rango de la matriz de varianza.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.93\linewidth]{fig/caso_2006.png}
+\caption{Caso original: event study anual de la presencia de cárteles del narcotráfico en los municipios con ducto contra sus vecinos, referencia 2006, IC al 99\,\% (como en el paper). Estimación propia con los datos de Battiston et al.\ (2024).}\label{fig:2006}
+\end{figure}
+\end{document}

@@ -1,0 +1,22 @@
+cvegeo_nuevo,nombre,tipo,cvegeo_origen,fecha_decreto,fuente,nota
+02006,San Quintín,unico,02001,2020-02-27,"INEGI, Censo 2020, nota sobre municipios nuevos (Censo2020_CPV_nuevos_municipios_a.pdf)",Segregado de Ensenada
+04012,Seybaplaya,multiple,04002;04004,2019-04-26,"INEGI, Censo 2020, nota sobre municipios nuevos (Censo2020_CPV_nuevos_municipios_a.pdf)",Campeche y Champotón
+07120,Capitán Luis Ángel Vidal,unico,07080,2017-09-06,"INEGI, Censo 2020, nota sobre municipios nuevos (Censo2020_CPV_nuevos_municipios_a.pdf)",Siltepec
+07121,Rincón Chamula San Pedro,multiple,07047;07072;07073;07091,2017-09-06,"INEGI, Censo 2020, nota sobre municipios nuevos (Censo2020_CPV_nuevos_municipios_a.pdf)",Jitotol; Pueblo Nuevo Solistahuacán; Rayón; Tapilula
+07122,El Parral,multiple,07107;07108,2011-11-23,"INEGI, Censo 2020, nota sobre municipios nuevos (Censo2020_CPV_nuevos_municipios_a.pdf)",Villa Corzo y Villaflores
+07123,Emiliano Zapata,multiple,07002;07027;07106,2011-11-23,"INEGI, Censo 2020, nota sobre municipios nuevos (Censo2020_CPV_nuevos_municipios_a.pdf)",Acala; Chiapa de Corzo; Venustiano Carranza
+07124,Mezcalapa,multiple,07061;07062;07092,2011-11-23,"INEGI, Censo 2020, nota sobre municipios nuevos (Censo2020_CPV_nuevos_municipios_a.pdf)",Ocozocoautla; Ostuacán; Tecpatán
+07125,Honduras de la Sierra,unico,07080,2019-09-11,"INEGI, Censo 2020, nota sobre municipios nuevos (Censo2020_CPV_nuevos_municipios_a.pdf)",Siltepec
+17034,Coatetelco,unico,17015,2017-12-14,"INEGI, Censo 2020, nota sobre municipios nuevos (Censo2020_CPV_nuevos_municipios_a.pdf)",Miacatlán
+17035,Xoxocotla,unico,17017,2017-12-18,"INEGI, Censo 2020, nota sobre municipios nuevos (Censo2020_CPV_nuevos_municipios_a.pdf)",Puente de Ixtla
+17036,Hueyapan,unico,17022,2017-12-19,"INEGI, Censo 2020, nota sobre municipios nuevos (Censo2020_CPV_nuevos_municipios_a.pdf)",Tetela del Volcán
+23011,Puerto Morelos,unico,23005,2015-11-06,"INEGI, Censo 2020, nota sobre municipios nuevos (Censo2020_CPV_nuevos_municipios_a.pdf)",Benito Juárez
+02007,San Felipe,sin_verificar,,,,Origen no verificado en un documento oficial; sus delitos se excluyen
+04013,Dzitbalché,sin_verificar,,,,Origen no verificado en un documento oficial; sus delitos se excluyen
+12082,Las Vigas,sin_verificar,,,,Origen no verificado en un documento oficial; sus delitos se excluyen
+12083,Ñuu Savi,sin_verificar,,,,Origen no verificado en un documento oficial; sus delitos se excluyen
+12084,Santa Cruz del Rincón,sin_verificar,,,,Origen no verificado en un documento oficial; sus delitos se excluyen
+12085,San Nicolás,sin_verificar,,,,Origen no verificado en un documento oficial; sus delitos se excluyen
+24059,Villa de Pozos,sin_verificar,,,,Origen no verificado en un documento oficial; sus delitos se excluyen
+25019,Eldorado,sin_verificar,,,,Origen no verificado en un documento oficial; sus delitos se excluyen
+25020,Juan José Ríos,sin_verificar,,,,Origen no verificado en un documento oficial; sus delitos se excluyen
