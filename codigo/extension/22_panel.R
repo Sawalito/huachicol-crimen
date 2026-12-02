@@ -45,6 +45,9 @@ stopifnot(P[reporta == FALSE, all(is.na(conteo))])
 # 3. Población CONAPO (anual, suma de sexos), con la misma reasignación de municipios nuevos
 pob <- suppressMessages(as.data.table(read_excel(XLSX_CONAPO)))
 pob <- pob[AÑO %between% c(2015, 2025), .(pob = sum(POB_TOTAL)), by = .(cvegeo = sprintf("%05d", as.integer(CLAVE)), anio = as.integer(AÑO))]
+fwrite(data.table(concepto = c("municipios_conapo_2020", "municipios_nuevos_origen_unico", "municipios_nuevos_excluidos"),
+                  valor = c(pob[anio == 2020, uniqueN(cvegeo)], nrow(unico), cw[tipo != "unico", .N])),
+       file.path(out, "conapo_geografia.csv"))
 pob[unico, on = .(cvegeo = cvegeo_nuevo), cvegeo := i.cvegeo_origen]
 pob <- pob[cvegeo %in% trat$cvegeo, .(pob = sum(pob)), by = .(cvegeo, anio)]
 P <- merge(P, pob, by = c("cvegeo", "anio"), all.x = TRUE)

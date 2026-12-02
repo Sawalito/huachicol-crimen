@@ -2,7 +2,7 @@
 
 Código y datos para reproducir el informe *El plan contra el robo de combustible de 2018 y los delitos en los municipios con ductos de Pemex* (Inferencia Causal, ITAM). Cada cifra, cuadro y figura del informe se genera con estos scripts a partir de datos públicos.
 
-- **Informe:** [`informe/informe.pdf`](informe/informe.pdf). El cuerpo y las referencias ocupan 8 páginas; después viene el apéndice.
+- **Informe:** [`informe/informe.pdf`](informe/informe.pdf). El cuerpo ocupa 8 páginas; después vienen las referencias y el apéndice.
 - **Pregunta:** ¿cuál fue el efecto del plan contra el robo de combustible de diciembre de 2018 sobre la extorsión, el robo a transportista, el secuestro, el narcomenudeo y el homicidio doloso en los municipios con ductos de refinados de Pemex, entre 2015 y 2025?
 - **Diseño:** diferencias en diferencias con una sola fecha de tratamiento y event study trimestral, con la metodología de Battiston, Daniele, Le Moglie y Pinotti (2024, *The Economic Journal* 134: 2685–2711). Tratados: 259 municipios con ducto. Control principal: 347 vecinos sin ducto. Control alternativo: 1,772 no vecinos.
 
@@ -78,8 +78,8 @@ Todos los datos son públicos. `datos/fuentes.csv` lista, para cada archivo crud
 | `codigo/replicacion/11_figura5_event_study.R` | Caso original: Figura 5 y prueba conjunta de 2000–2005 | `fig5_*.csv` |
 | `codigo/replicacion/12_placebo_gas.R` | Caso original: placebo con ductos de gas | `placebo_gas_comparacion.csv` |
 | `codigo/extension/20_tratamiento.R` | Tratados, vecinos y no vecinos con la clasificación del paper | `datos/intermedios/tratamiento_extension.csv` |
-| `codigo/extension/21_homicidios_inegi.R` | Homicidios del INEGI por municipio y mes de ocurrencia | `inegi_*.csv`, panel de homicidios |
-| `codigo/extension/22_panel.R` | Panel municipio-mes 2015–2025 (SESNSP + CONAPO + INEGI) | `datos/intermedios/panel_resultados_mun_mes.parquet`, `sesnsp_*.csv` |
+| `codigo/extension/21_homicidios_inegi.R` | Homicidios del INEGI por municipio y mes de ocurrencia | `inegi_*.csv` (incluye el registro tardío), panel de homicidios |
+| `codigo/extension/22_panel.R` | Panel municipio-mes 2015–2025 (SESNSP + CONAPO + INEGI) | `datos/intermedios/panel_resultados_mun_mes.parquet`, `sesnsp_*.csv`, `conapo_geografia.csv` |
 | `codigo/extension/23_did_event_study.R` | DiD principal con vecinos, robusteces, placebos y event study | `did_resultados.csv`, `event_study_vecinos.csv`, `prueba_previos_vecinos.csv` |
 | `codigo/extension/24_event_study_no_vecinos.R` | Event study con no vecinos | `event_study_no_vecinos.csv`, `prueba_previos_no_vecinos.csv` |
 | `codigo/extension/25_progresivas_descriptivos.R` | Descriptivos previos, cruces de bases y especificaciones progresivas | `descriptivos_previos.csv`, `emparejamiento.csv`, `progresivas.csv` |

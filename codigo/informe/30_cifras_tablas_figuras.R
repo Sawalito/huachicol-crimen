@@ -54,6 +54,14 @@ mac("nSinReporte", mil(SR[anio == 2015, sum(mun_sin_reporte)]))
 mac("nSinRepTrat", SR[anio == 2015 & grupo == "ducto", mun_sin_reporte]); mac("nSinRepVec", SR[anio == 2015 & grupo == "vecino", mun_sin_reporte])
 mac("EmpSesTasa", sprintf("%.1f", 100 * EM[concepto == "sesnsp_tasa_asignacion", valor]))
 mac("EmpSesAsig", mil(EM[concepto == "sesnsp_delitos_asignados", valor])); mac("EmpSesExc", mil(EM[concepto == "sesnsp_delitos_excluidos", valor]))
+CG <- re("conapo_geografia.csv")
+mac("nMunConapo", mil(CG[concepto == "municipios_conapo_2020", valor])); mac("nMunNuevoUnico", CG[concepto == "municipios_nuevos_origen_unico", valor])
+# Registro tardío: parte de los homicidios de 2024 registrada en un año posterior, por trimestre de ocurrencia.
+# Es la parte que les falta a los mismos meses de 2025, porque la EDR 2026 aún no se publica.
+RZ <- re("inegi_rezago_registro.csv")[anio_ocur == 2024]
+tardio <- function(meses) RZ[mes_ocur %in% meses, 100 * sum(homicidios[anio_registro > anio_ocur]) / sum(homicidios)]
+stopifnot(tardio(10:12) > tardio(1:9))
+mac("RezagoTcuatro", sprintf("%.1f", tardio(10:12))); mac("RezagoResto", sprintf("%.1f", tardio(1:9)))
 totI <- sum(FI$total); mac("EmpIneTot", mil(totI)); mac("EmpIneTasa", sprintf("%.1f", 100 * EM[concepto == "inegi_hom_asignados_panel", valor] / totI))
 mac("EmpSinRepMM", mil(EM[concepto == "municipio_mes_sin_reporte_sesnsp", valor]))
 stopifnot(EM[concepto == "municipios_sin_pob", valor] == 0)       # "la población se asigna a todos los municipios"
