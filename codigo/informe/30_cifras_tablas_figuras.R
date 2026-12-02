@@ -76,7 +76,7 @@ mac("ExtBetaCero", sprintf("%.3f", e1$intercepto)); mac("ExtBetaUno", sprintf("%
 stopifnot(all(T2$coef_ok), all(T2$ee_ok), all(T2$n_ok), all(T2$base_ok), all(F5p$p_rango_ok), all(GA$coef_ok), all(GA$ee_ok), T2[col == 1, n_clusters] == 606)
 mac("RepAnioIni", min(F5c$year)); mac("RepAnioFin", max(F5c$year))
 mac("RepCoefTres", f3(T2[col == 3, coef])); mac("UnoEETres", f3(T2[col == 3, ee])); mac("BaseTres", sprintf("%.2f", T2[col == 3, base_2006]))
-mac("RepCoefDos", f3(T2[col == 2, coef])); mac("UnoPrevTres", f3(F5p[panel == "c", p_rango]))
+mac("RepCoefDos", f3(T2[col == 2, coef])); mac("UnoPrevDos", f3(F5p[panel == "b", p_rango])); stopifnot(F5p[panel == "b", p_rango] < 0.05); mac("UnoPrevTres", f3(F5p[panel == "c", p_rango]))
 stopifnot(T2[col == 3, p] < 0.05, T2[col == 2, p] > 0.05, F5p[panel == "c", p_rango] > 0.05)   # retadores suben; establecidos no
 stopifnot(all(GA[col %in% 1:3, p] > 0.05))                                                       # "el placebo de gas no detecta efectos"
 
@@ -85,6 +85,9 @@ pp <- P0[resultado %in% PRIN]; stopifnot(nrow(pp) == 5, all(pp$p > 0.05))   # "n
 mac("CoefExt", f4(P0[resultado == "extorsion", coef])); mac("CoefRtr", f4(P0[resultado == "robo_transportista", coef]))
 mac("PRtr", f3(P0[resultado == "robo_transportista", p]))
 mac("pBonfMin", f3(min(pp$p_bonferroni)))
+nvB <- function(v) rob("rob_control_no_vecinos", v)$p_bonferroni
+stopifnot(nvB("extorsion") < 0.05, nvB("homicidio_doloso") > 0.05)   # "con Bonferroni, la extorsión sigue significativa y el homicidio no"
+mac("NVpBonfExt", f3(nvB("extorsion"))); mac("NVpBonfHom", f3(nvB("homicidio_doloso")))
 mac("MDEminPct", f1(min(100 * pp$mde / pp$media_previa_tratados))); mac("MDEmaxPct", f1(max(100 * pp$mde / pp$media_previa_tratados)))
 stopifnot(uniqueN(pp$n) == 1); mac("NobsPrincipal", mil(pp$n[1]))
 sec <- P0[rol == "secundario" & p < 0.05]; stopifnot(setequal(sec$resultado, c("robo_negocio", "total_fuero_comun")))
@@ -119,6 +122,7 @@ stopifnot(identical(intersect(nv$resultado, pasa), "extorsion"), PJn[resultado =
 rt <- ESv[resultado == "robo_transportista"]
 mac("RtrPreIni", f2(mean(rt[trimestre < "2016T1", coef]))); mac("RtrPost", f2(mean(rt[trimestre > "2018T4", coef])))
 stopifnot(rt[trimestre > "2018T4", all(coef < 0)]); mac("RtrPostNeg", rt[trimestre > "2018T4", .N])   # "los 28 coeficientes ... son negativos"
+stopifnot(abs(mean(rt[trimestre > "2018T4", coef]) - mean(rt[substr(trimestre, 1, 4) == "2017", coef])) < 0.1)   # "un nivel similar al de 2017"
 
 # ---- 7. Desbordamiento ----------------------------------------------------------------------------------------
 cE <- Dc[resultado == "extorsion"]; cH <- Dc[resultado == "homicidio_doloso"]
@@ -221,8 +225,10 @@ tab("apendice_replicacion.tex", c(lin, "\\bottomrule\\end{tabular}"))
 FU <- fread("datos/fuentes.csv", colClasses = "character", encoding = "UTF-8")
 url <- function(u) paste0("\\url{", gsub("([%#])", "\\\\\\1", u), "}")
 txt <- function(u) paste0("\\nolinkurl{", gsub("([%#])", "\\\\\\1", u), "}")
-lin <- c("\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{3.0cm}>{\\raggedright\\arraybackslash}p{10.4cm}>{\\raggedright\\arraybackslash}p{3.2cm}@{}}",
+lin <- c("\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{5.1cm}>{\\raggedright\\arraybackslash}p{8.4cm}>{\\raggedright\\arraybackslash}p{3.1cm}@{}}",
          "\\caption{Archivos crudos: página oficial (enlace), archivo directo, huella SHA-256 (primeros 12 caracteres) y licencia}\\label{tab:fuentes}\\\\\\toprule",
+         "Archivo (\\texttt{datos/crudos/}) & Página oficial y archivo directo & SHA-256 (inicio) y licencia\\\\\\midrule\\endfirsthead",
+         "\\caption[]{Archivos crudos (continúa)}\\\\\\toprule",
          "Archivo (\\texttt{datos/crudos/}) & Página oficial y archivo directo & SHA-256 (inicio) y licencia\\\\\\midrule\\endhead")
 for (i in seq_len(nrow(FU))) lin <- c(lin, sprintf("\\path{%s} & Página: %s\\newline Archivo: %s & \\texttt{%s}; %s\\\\", FU$archivo[i], url(FU$pagina_oficial[i]),
                                                    txt(FU$url_oficial[i]), substr(FU$sha256[i], 1, 12), FU$licencia[i]))
