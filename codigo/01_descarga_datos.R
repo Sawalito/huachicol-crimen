@@ -34,7 +34,8 @@ for (i in seq_len(nrow(F))) {
   }
   if (!file.exists(destino))
     stop("No se pudo obtener ", f$archivo, " con el SHA-256 esperado (", f$sha256, ").\n",
-         "Bájalo a mano desde ", f$url_oficial, if (nzchar(f$url_respaldo)) paste0(" o ", f$url_respaldo), "\n",
+         "Bájalo a mano desde la página oficial ", f$pagina_oficial, " (archivo directo: ", f$url_oficial, ")",
+         if (nzchar(f$url_respaldo)) paste0(" o desde ", f$url_respaldo), "\n",
          "y guárdalo como ", destino)
   cat("OK (descargado) ", f$archivo, "\n")
 }

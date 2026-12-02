@@ -54,14 +54,7 @@ mac("nSinReporte", mil(SR[anio == 2015, sum(mun_sin_reporte)]))
 mac("nSinRepTrat", SR[anio == 2015 & grupo == "ducto", mun_sin_reporte]); mac("nSinRepVec", SR[anio == 2015 & grupo == "vecino", mun_sin_reporte])
 mac("EmpSesTasa", sprintf("%.1f", 100 * EM[concepto == "sesnsp_tasa_asignacion", valor]))
 mac("EmpSesAsig", mil(EM[concepto == "sesnsp_delitos_asignados", valor])); mac("EmpSesExc", mil(EM[concepto == "sesnsp_delitos_excluidos", valor]))
-CG <- re("conapo_geografia.csv")
-mac("nMunConapo", mil(CG[concepto == "municipios_conapo_2020", valor])); mac("nMunNuevoUnico", CG[concepto == "municipios_nuevos_origen_unico", valor])
-# Registro tardío: parte de los homicidios de 2024 registrada en un año posterior, por trimestre de ocurrencia.
-# Es la parte que les falta a los mismos meses de 2025, porque la EDR 2026 aún no se publica.
-RZ <- re("inegi_rezago_registro.csv")[anio_ocur == 2024]
-tardio <- function(meses) RZ[mes_ocur %in% meses, 100 * sum(homicidios[anio_registro > anio_ocur]) / sum(homicidios)]
-stopifnot(tardio(10:12) > tardio(1:9))
-mac("RezagoTcuatro", sprintf("%.1f", tardio(10:12))); mac("RezagoResto", sprintf("%.1f", tardio(1:9)))
+CG <- re("conapo_geografia.csv"); mac("nMunConapo", mil(CG[concepto == "municipios_conapo_2020", valor]))
 totI <- sum(FI$total); mac("EmpIneTot", mil(totI)); mac("EmpIneTasa", sprintf("%.1f", 100 * EM[concepto == "inegi_hom_asignados_panel", valor] / totI))
 mac("EmpSinRepMM", mil(EM[concepto == "municipio_mes_sin_reporte_sesnsp", valor]))
 stopifnot(EM[concepto == "municipios_sin_pob", valor] == 0)       # "la población se asigna a todos los municipios"
@@ -227,10 +220,12 @@ tab("apendice_replicacion.tex", c(lin, "\\bottomrule\\end{tabular}"))
 
 FU <- fread("datos/fuentes.csv", colClasses = "character", encoding = "UTF-8")
 url <- function(u) paste0("\\url{", gsub("([%#])", "\\\\\\1", u), "}")
-lin <- c("\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{3.3cm}>{\\raggedright\\arraybackslash}p{9.9cm}>{\\raggedright\\arraybackslash}p{3.4cm}@{}}",
-         "\\caption{Archivos crudos: URL oficial, huella SHA-256 (primeros 12 caracteres) y licencia}\\label{tab:fuentes}\\\\\\toprule",
-         "Archivo (\\texttt{datos/crudos/}) & URL oficial & SHA-256 (inicio) y licencia\\\\\\midrule\\endhead")
-for (i in seq_len(nrow(FU))) lin <- c(lin, sprintf("\\path{%s} & %s & \\texttt{%s}; %s\\\\", FU$archivo[i], url(FU$url_oficial[i]), substr(FU$sha256[i], 1, 12), FU$licencia[i]))
+txt <- function(u) paste0("\\nolinkurl{", gsub("([%#])", "\\\\\\1", u), "}")
+lin <- c("\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{3.0cm}>{\\raggedright\\arraybackslash}p{10.4cm}>{\\raggedright\\arraybackslash}p{3.2cm}@{}}",
+         "\\caption{Archivos crudos: página oficial (enlace), archivo directo, huella SHA-256 (primeros 12 caracteres) y licencia}\\label{tab:fuentes}\\\\\\toprule",
+         "Archivo (\\texttt{datos/crudos/}) & Página oficial y archivo directo & SHA-256 (inicio) y licencia\\\\\\midrule\\endhead")
+for (i in seq_len(nrow(FU))) lin <- c(lin, sprintf("\\path{%s} & Página: %s\\newline Archivo: %s & \\texttt{%s}; %s\\\\", FU$archivo[i], url(FU$pagina_oficial[i]),
+                                                   txt(FU$url_oficial[i]), substr(FU$sha256[i], 1, 12), FU$licencia[i]))
 tab("apendice_fuentes.tex", c(lin, "\\bottomrule\\end{longtable}"))
 
 # ---- 11. Figuras ----------------------------------------------------------------------------------------------

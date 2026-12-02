@@ -40,7 +40,8 @@ También se pueden correr los scripts uno por uno, siempre desde la raíz y en e
 ## Datos
 
 Todos los datos son públicos. `datos/fuentes.csv` lista, para cada archivo crudo:
-- la URL oficial;
+- la página oficial desde la que se descarga, que se puede abrir en el navegador;
+- la URL directa del archivo, que usa el script;
 - el tamaño en bytes;
 - la huella SHA-256;
 - la fecha de descarga;
