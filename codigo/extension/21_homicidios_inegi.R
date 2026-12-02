@@ -34,6 +34,10 @@ fwrite(diag, file.path(out, "inegi_faltantes_homicidios.csv")); print(diag)
 
 V <- H[anio %between% c(2015, 2025) & mes %between% c(1, 12) & ent %between% c(1, 32) & mun != 999 & !is.na(mun)]
 V[, cvegeo := cvegeo(ent, mun)]
+# Registro tardío: homicidios por mes de ocurrencia y año de registro. Las defunciones de 2025 registradas en
+# 2026 todavía no están publicadas, así que los últimos meses de 2025 quedan incompletos.
+rez <- V[, .(homicidios = .N), by = .(anio_ocur = anio, mes_ocur = mes, anio_registro)][order(anio_ocur, mes_ocur, anio_registro)]
+fwrite(rez, file.path(out, "inegi_rezago_registro.csv"))
 # Municipios creados después de 2010: se asignan a su municipio de origen cuando este es único
 trat <- fread(file.path(INTER, "tratamiento_extension.csv"), colClasses = c(cvegeo = "character"))
 cw <- fread("datos/manuales/crosswalk_municipios.csv", colClasses = "character")
