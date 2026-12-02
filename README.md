@@ -9,7 +9,7 @@ Código y datos para reproducir el informe *El plan contra el robo de combustibl
 ## Cómo correrlo
 
 Requisitos:
-- R 4.3 o posterior, con los paquetes `data.table`, `fixest`, `arrow`, `readxl` y `digest`.
+- R con los paquetes `data.table`, `fixest`, `arrow`, `readxl` y `digest`. Se probó con R 4.6.1 y `fixest` 0.14.2 (ver abajo). Con versiones anteriores de `fixest`, la sintaxis de `ssc()` puede ser distinta.
 - Para compilar el PDF, una distribución de LaTeX con `pdflatex` (TeX Live o MiKTeX).
 - Unos 2 GB libres en disco y al menos 6 GB de RAM (el pico medido fue de 3.5 GB).
 - Conexión a internet, para bajar los datos la primera vez (unos 870 MB).
@@ -63,7 +63,10 @@ Todos los datos son públicos. `datos/fuentes.csv` lista, para cada archivo crud
 **Insumos capturados a mano** (`datos/manuales/`), cada fila con su fuente:
 - `crosswalk_municipios.csv`: municipios creados después de 2010 y su municipio de origen, según la [nota del INEGI sobre los municipios nuevos del Censo 2020](https://www.inegi.org.mx/contenidos/programas/ccpv/2020/doc/Censo2020_CPV_nuevos_municipios_a.pdf).
 - `mapeo_resultados.csv`: el subtipo del SESNSP que corresponde a cada delito y la definición del homicidio del INEGI.
-- `calendario_plan.csv`: el anuncio y el inicio del plan, y la compra de 671 pipas. Hay dos fuentes por hecho: [BBVA Research, DT 19/09](https://www.bbvaresearch.com/wp-content/uploads/2019/07/Crisis_escasez_de_gasolina_WP1909.pdf) y [SHCP, Comunicado 008-2019](https://www.gob.mx/cms/uploads/attachment/file/431424/Comunicado_SHCP_008_2019.pdf), entre otras.
+- `calendario_plan.csv`: el anuncio y el inicio del plan, y la compra de 671 pipas, con dos fuentes por hecho:
+  - el inicio del plan: la versión estenográfica de la conferencia presidencial del 27 de diciembre de 2018 y [BBVA Research, DT 19/09](https://www.bbvaresearch.com/wp-content/uploads/2019/07/Crisis_escasez_de_gasolina_WP1909.pdf), p. 3;
+  - las pipas: [SHCP, Comunicado 008-2019](https://www.gob.mx/cms/uploads/attachment/file/431424/Comunicado_SHCP_008_2019.pdf) y *El Financiero* (24 de enero de 2019).
+  Las URL de todas las fuentes están en el archivo.
 
 ## Scripts
 
