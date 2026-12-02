@@ -33,6 +33,8 @@ El script hace todo en orden y tarda unos 2 minutos en una laptop, más el tiemp
 5. Compila `informe/informe.pdf`.
 6. Compara cada cifra (texto exacto) y cada archivo de resultados (tolerancia 1e-8) contra los que vienen en el repositorio, e imprime cuántos coinciden.
 
+En una corrida desde cero, en un clon nuevo de este repositorio, salieron 83 de 83 cifras y 24 de 24 archivos de resultados idénticos. El texto del PDF también fue idéntico; el archivo PDF solo cambia en su fecha interna de compilación.
+
 También se pueden correr los scripts uno por uno, siempre desde la raíz y en el orden de la tabla de abajo.
 
 ## Datos
