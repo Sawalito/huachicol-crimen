@@ -157,7 +157,7 @@ Con los vecinos como control, el plan contra el robo de combustible no tuvo un e
 \begin{center}\large\textbf{Apéndice}\\[0.2em]\normalsize (no cuenta en la extensión del informe)\end{center}
 
 \section*{Apéndice A. Datos y fuentes}
-Todos los datos son públicos. El Cuadro~\ref{tab:fuentes} da, para cada archivo crudo, la página oficial desde la que se descarga (el enlace), la URL directa del archivo, el inicio de su huella SHA-256 y su licencia. El script \texttt{codigo/01\_descarga\_datos.R} del repositorio baja cada archivo y verifica la huella completa, que está en \texttt{datos/fuentes.csv}. Si la URL oficial falla, el script usa una copia idéntica publicada en el repositorio; solo se publican los archivos cuya licencia lo permite (SESNSP: CC BY 4.0; INEGI: Términos de Libre Uso). El paquete de Battiston et al.\ (2024) además debe tener el md5 que publica Zenodo, \texttt{80401e14b5abee34380ff69dd88cc1b1}.
+Todos los datos son públicos. El Cuadro~\ref{tab:fuentes} da, para cada archivo crudo, la página oficial desde la que se descarga (el enlace), la URL directa del archivo, el inicio de su huella SHA-256 y su licencia. El script \texttt{codigo/01\_descarga\_datos.R} del repositorio baja cada archivo y verifica la huella completa, que está en \texttt{datos/fuentes.csv}. Si la URL oficial falla, el script usa una copia idéntica, con la misma huella, publicada en el release \texttt{datos-v1} del repositorio, que contiene los 14 archivos crudos. El paquete de Battiston et al.\ (2024) además debe tener el md5 que publica Zenodo, \texttt{80401e14b5abee34380ff69dd88cc1b1}.
 
 \begin{scriptsize}\setlength{\tabcolsep}{3pt}
 \input{tablas/apendice_fuentes.tex}

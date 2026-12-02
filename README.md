@@ -56,7 +56,9 @@ Todos los datos son públicos. `datos/fuentes.csv` lista, para cada archivo crud
 | `inegi/edr_AAAA_csv.zip` (2015–2025) | INEGI, [Estadísticas de Defunciones Registradas](https://www.inegi.org.mx/programas/edr/), datos abiertos, Términos de Libre Uso | Homicidios de validación |
 | `conapo/00_Republica_mexicana.zip` | SGCONAPO, [Reconstrucción y proyecciones de la población de los municipios de México 1990–2040](https://www.gob.mx/conapo/documentos/reconstruccion-y-proyecciones-de-la-poblacion-de-los-municipios-de-mexico-1990-2040), botón "Nacional"; publicación oficial, sin licencia explícita | Población (denominador de las tasas) |
 
-**Si una descarga falla.** El servidor del SESNSP (`repodatos.atdt.gob.mx`) rechaza a veces las descargas automáticas, y el INEGI llega a reemplazar sus archivos. Por eso los archivos del SESNSP y del INEGI también están publicados, idénticos, como assets del release [`datos-v1`](https://github.com/Sawalito/huachicol-crimen/releases/tag/datos-v1) de este repositorio; sus licencias permiten redistribuirlos.
+**Si una descarga falla.** El servidor del SESNSP (`repodatos.atdt.gob.mx`) rechaza a veces las descargas automáticas, y el INEGI llega a reemplazar sus archivos. Por eso los 14 archivos crudos también están publicados, idénticos (misma SHA-256), como assets del release [`datos-v1`](https://github.com/Sawalito/huachicol-crimen/releases/tag/datos-v1) de este repositorio. La fuente primaria sigue siendo la página oficial de cada uno.
+
+**Versión con datos.** También se entrega un zip que ya trae los datos crudos en `datos/crudos/`, divididos por fuente (`conapo/`, `inegi/`, `sesnsp/`, `zenodo/`). Con esa versión, `01_descarga_datos.R` solo verifica las huellas y no baja nada.
 
 `01_descarga_datos.R` sigue este orden:
 1. Si el archivo ya está en `datos/crudos/` y su huella coincide, no lo vuelve a bajar.
